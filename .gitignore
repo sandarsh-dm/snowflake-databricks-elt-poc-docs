@@ -1,0 +1,11 @@
+# Defense-in-depth — this repo should never contain real secrets,
+# but ignore these patterns anyway in case anyone drops a real .env here.
+.env
+*.p8
+*.pub
+.secrets/
+.venv/
+.meltano/
+__pycache__/
+*.pyc
+.DS_Store

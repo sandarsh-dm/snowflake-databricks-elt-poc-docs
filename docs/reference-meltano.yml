@@ -1,0 +1,50 @@
+# Reference meltano.yml used for this POC.
+# All values are environment variable references — no secrets in this file.
+# Copy into a real Meltano project and create a matching .env (never committed)
+# to reuse this configuration.
+
+default_environment: dev
+project_id: snowflake-databricks-poc
+
+environments:
+  - name: dev
+
+plugins:
+  extractors:
+    - name: tap-snowflake
+      namespace: tap_snowflake
+      pip_url: git+https://github.com/MeltanoLabs/tap-snowflake.git
+      executable: tap-snowflake
+      capabilities:
+        - state
+        - catalog
+        - discover
+      config:
+        account: $SNOWFLAKE_ACCOUNT
+        user: $SNOWFLAKE_USER
+        private_key_path: $SNOWFLAKE_PRIVATE_KEY_PATH
+        private_key_passphrase: $SNOWFLAKE_PRIVATE_KEY_PASSPHRASE
+        warehouse: $SNOWFLAKE_WAREHOUSE
+        database: $SNOWFLAKE_DATABASE
+        schema: $SNOWFLAKE_SCHEMA
+        role: $SNOWFLAKE_ROLE
+        tables:
+          - $SNOWFLAKE_SOURCE_TABLE   # format: SCHEMA.TABLE (not database-qualified)
+
+  loaders:
+    - name: target-databricks
+      namespace: target_databricks
+      pip_url: git+https://github.com/prakharcode/target-databricks.git
+      executable: target-databricks
+      python: $TARGET_DATABRICKS_PYTHON_PATH   # pin to a working Python 3.10-3.12
+      config:
+        host: $DATABRICKS_HOST
+        http_path: $DATABRICKS_HTTP_PATH
+        access_token: $DATABRICKS_TOKEN
+        catalog: $DATABRICKS_CATALOG
+        default_target_schema: $DATABRICKS_SCHEMA
+
+jobs:
+  - name: snowflake-to-databricks-poc
+    tasks:
+      - tap-snowflake target-databricks
